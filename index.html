@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#5f9a82" />
+    <title>প্রথমার সঙ্গী</title>
+    <style>
+      :root {
+        --bg: #eef4f0;
+        --surface: #f7faf8;
+        --primary: #5f9a82;
+        --primary-dark: #4a836c;
+        --ink: #2c3e35;
+        --muted: #7a8c83;
+        --border: #e1ebe5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14201b;
+          --surface: #1b2a24;
+          --primary: #6fb39a;
+          --primary-dark: #5f9a82;
+          --ink: #e6efe9;
+          --muted: #9db3a8;
+          --border: #2a3d34;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+          'Noto Sans Bengali', Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* সেফ-এরিয়া (নচ/হোম-বার) মেনে iframe বসে */
+      #frame-wrap {
+        position: fixed;
+        inset: 0;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+      }
+      #frame {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+        background: var(--surface);
+        opacity: 0;
+        transition: opacity 0.35s ease;
+      }
+      #frame.loaded {
+        opacity: 1;
+      }
+
+      /* ---- লোডিং স্ক্রিন ---- */
+      #loader {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: linear-gradient(160deg, var(--bg) 0%, var(--surface) 100%);
+        z-index: 10;
+        transition:
+          opacity 0.4s ease,
+          visibility 0.4s ease;
+      }
+      #loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      .flower {
+        width: 64px;
+        height: 64px;
+        position: relative;
+        animation: pulse 1.8s ease-in-out infinite;
+      }
+      .flower span {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--primary);
+        opacity: 0.85;
+      }
+      .flower span:nth-child(1) {
+        transform: translateY(-16px);
+      }
+      .flower span:nth-child(2) {
+        transform: translateX(16px);
+      }
+      .flower span:nth-child(3) {
+        transform: translateY(16px);
+      }
+      .flower span:nth-child(4) {
+        transform: translateX(-16px);
+      }
+      .flower span:nth-child(5) {
+        background: #fff;
+        transform: scale(0.72);
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1) rotate(0deg);
+        }
+        50% {
+          transform: scale(1.08) rotate(45deg);
+        }
+      }
+
+      .title {
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--ink);
+        letter-spacing: 0.2px;
+      }
+      .subtitle {
+        font-size: 13.5px;
+        color: var(--muted);
+        margin-top: -8px;
+      }
+
+      .dots {
+        display: flex;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .dots i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--primary);
+        opacity: 0.35;
+        animation: bounce 1.2s ease-in-out infinite;
+      }
+      .dots i:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .dots i:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      @keyframes bounce {
+        0%,
+        80%,
+        100% {
+          opacity: 0.35;
+          transform: translateY(0);
+        }
+        40% {
+          opacity: 1;
+          transform: translateY(-5px);
+        }
+      }
+
+      .status {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      /* রিট্রাই বাটন (যদি দেরি হয়) */
+      #retry {
+        display: none;
+        margin-top: 6px;
+        padding: 9px 20px;
+        border: 0;
+        border-radius: 22px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        box-shadow: 0 3px 10px rgba(95, 154, 130, 0.35);
+      }
+      #retry:active {
+        background: var(--primary-dark);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .flower,
+        .dots i {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- লোডিং স্ক্রিন -->
+    <div id="loader" role="status" aria-live="polite">
+      <div class="flower" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="title">প্রথমার সঙ্গী</div>
+      <div class="subtitle">তোমার পাশে সবসময় 💚</div>
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="status" id="status">সংযোগ হচ্ছে...</div>
+      <button id="retry" onclick="reloadFrame()">আবার চেষ্টা করো</button>
+    </div>
+
+    <!-- আসল অ্যাপ (iframe) -->
+    <div id="frame-wrap">
+      <iframe
+        id="frame"
+        src="https://script.google.com/macros/s/AKfycbx4QUGZQFIv6No4SLOxO5mfNnE8T6IFWxdGLkZ3yoHNAMhCyS042pgyeqpj0VQuYlK4/exec"
+        title="প্রথমার সঙ্গী"
+        allow="clipboard-write"
+        loading="eager"
+      ></iframe>
+    </div>
+
+    <script>
+      var frame = document.getElementById('frame');
+      var loader = document.getElementById('loader');
+      var statusEl = document.getElementById('status');
+      var retryBtn = document.getElementById('retry');
+      var loaded = false;
+
+      function hideLoader() {
+        if (loaded) return;
+        loaded = true;
+        frame.classList.add('loaded');
+        loader.classList.add('hidden');
+      }
+
+      function showRetry() {
+        statusEl.textContent = 'সংযোগ করতে দেরি হচ্ছে...';
+        retryBtn.style.display = 'inline-block';
+      }
+
+      function reloadFrame() {
+        loaded = false;
+        retryBtn.style.display = 'none';
+        statusEl.textContent = 'আবার সংযোগ হচ্ছে...';
+        loader.classList.remove('hidden');
+        frame.classList.remove('loaded');
+        // src রিফ্রেশ
+        var src = frame.src;
+        frame.src = 'about:blank';
+        setTimeout(function () {
+          frame.src = src;
+        }, 50);
+      }
+
+      frame.addEventListener('load', function () {
+        // iframe লোড হলে একটু দেরি করে লোডার সরাই (যেন ভেতরের UI ঠিকমতো এঁকে নেয়)
+        setTimeout(hideLoader, 350);
+      });
+
+      // ৯ সেকেন্ডেও লোড না হলে রিট্রাই দেখাই
+      setTimeout(function () {
+        if (!loaded) showRetry();
+      }, 9000);
+
+      // নেটওয়ার্ক ফিরে এলে অটো রিট্রাই চেষ্টা
+      window.addEventListener('online', function () {
+        if (!loaded) reloadFrame();
+      });
+    </script>
+  </body>
+</html>
